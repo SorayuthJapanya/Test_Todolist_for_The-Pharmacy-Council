@@ -32,8 +32,9 @@ export const getAllTasksHandler = async (
     // get request
     const userId = req.userId;
     const title = (req.query.title as string) || "";
+    const status = (req.query.status as TaskStatus) || "";
     const page = parseInt(req.query.page as string) || 1;
-    const limit = 10;
+    const limit = parseInt(req.query.limit as string) || 10;
     const skip = (page - 1) * limit;
 
     // request data
@@ -43,11 +44,12 @@ export const getAllTasksHandler = async (
       page,
       limit,
       skip,
+      status,
     };
 
     // getAlltask with userId
-    const { task, totalTask } = await getAllTasksById(data);
-    res.status(200).json({ totalTask, task: task });
+    const { task, totalTask, taskStatus } = await getAllTasksById(data);
+    res.status(200).json({ page, totalTask, taskStatus, task: task });
   } catch (err) {
     console.log("Error in getAllTasks controller");
     const errorMessage = err instanceof Error && err.message;
@@ -120,7 +122,7 @@ export const updateTaskHandler = async (
       author: userId,
       status: (req.body.status as TaskStatus) || "pendding",
     };
-
+    
     const editTask = await updateTask(data);
     res.status(200).json({ message: "Task updated succesfully", editTask });
   } catch (error) {

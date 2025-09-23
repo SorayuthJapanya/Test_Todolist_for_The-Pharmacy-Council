@@ -2,6 +2,7 @@ import { Types } from "mongoose";
 import UserModel from "../models/user.model";
 import cloudinary from "../config/cloudinary";
 import TaskModel from "../models/task.model";
+import { calculatePercentage } from "../utils/calculatePercentage";
 
 export type getAllTasksByIdParams = {
   author: Types.ObjectId;
@@ -9,6 +10,7 @@ export type getAllTasksByIdParams = {
   page: number;
   limit: number;
   skip: number;
+  status: TaskStatus;
 };
 
 export type CreateTaskParams = {
@@ -32,14 +34,22 @@ export type UpdateTaskParams = {
 export const getAllTasksById = async (data: getAllTasksByIdParams) => {
   // verify userId
   const user = await UserModel.findById(data.author);
-  console.log(user?._id);
   if (!user) throw new Error("User not found");
 
   // get query title
   const title = data.title as string;
+  const status = data.status as string;
+
   let query: Record<string, any> = {};
   if (title && title.trim() !== "") {
     query.title = { $regex: title.trim(), $options: "i" };
+  }
+  if (status) {
+    if (Array.isArray(status)) {
+      query.status = { $in: status };
+    } else {
+      query.status = status;
+    }
   }
 
   // get task
@@ -48,13 +58,32 @@ export const getAllTasksById = async (data: getAllTasksByIdParams) => {
     .skip(data.skip)
     .limit(data.limit);
 
+  if (task.length === 0) {
+    return {
+      task: [],
+      totalTask: 0,
+      taskStatus: [],
+    };
+  }
+
   const totalTask = await TaskModel.countDocuments({
     author: user._id,
   });
 
-  if (task.length === 0) throw new Error("No task found");
+  // Percentage Status count
+  const statuses = ["pendding", "in-process", "completed"];
+  let taskStatus = [];
 
-  return { task, totalTask };
+  for (const status of statuses) {
+    const count = await TaskModel.countDocuments({ author: user._id, status });
+    const percentage = calculatePercentage(count, totalTask);
+    taskStatus.push({
+      status: status,
+      percentage: percentage,
+    });
+  }
+
+  return { task, totalTask, taskStatus };
 };
 
 export const getTaskByTaskId = async (val: string) => {

@@ -6,6 +6,7 @@ export interface TaskDocument extends mongoose.Document {
   title: string;
   description: string;
   status: "pendding" | "in-process" | "completed";
+  completedOn?: Date | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -34,9 +35,24 @@ const taskSchema = new Schema<TaskDocument>(
       default: "pendding",
       required: true,
     },
+    completedOn: {
+      type: Date,
+      default: null,
+    },
   },
   { timestamps: true }
 );
+
+taskSchema.pre("save", function (next) {
+  if (this.isModified("status")) {
+    if (this.status === "completed") {
+      this.completedOn = new Date();
+    } else {
+      this.completedOn = null;
+    }
+  }
+  next();
+});
 
 const TaskModel = model<TaskDocument>("Task", taskSchema);
 export default TaskModel;

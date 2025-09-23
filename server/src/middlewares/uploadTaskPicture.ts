@@ -1,5 +1,4 @@
 import { uploadToCloudinary } from "../config/cloudinary";
-import TaskModel from "../models/task.model";
 
 import type { Request, Response, NextFunction } from "express";
 import type { UploadApiErrorResponse } from "cloudinary";
@@ -15,11 +14,8 @@ export const uploadTaskPic = (method: "post" | "put") => {
     }
 
     try {
-      const taskId = req.params.id
-      const task = await TaskModel.findById(taskId).select('taskPic').exec()
-      const publicId = task?.taskPic.replace("todolist-api/", '')
       const buffer = req.file?.buffer;
-      const result = await uploadToCloudinary(buffer, publicId);
+      const result = await uploadToCloudinary(buffer);
 
       if (!result)
         return res.status(500).json({ message: "Internal Server Error" });
