@@ -1,4 +1,4 @@
-import type ms from "ms";
+import * as ms from "ms";
 
 const getENV = (key: string, defaultValue?: string): string => {
   const value = process.env[key] || defaultValue;

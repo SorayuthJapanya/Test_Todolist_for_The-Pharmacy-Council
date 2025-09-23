@@ -80,7 +80,7 @@ To get a local copy of this project up and running, follow these steps.
 
 2.  **Setup Backend (Node.js + Express):**
 
-    Using Npm:
+    Using Pnpm:
 
     ```bash
     cd server
@@ -126,7 +126,7 @@ To get a local copy of this project up and running, follow these steps.
 
 3.  **Setup Frontend (React + Vite):**
 
-    Using Npm:
+    Using Pnpm:
 
     ```bash
     cd client
