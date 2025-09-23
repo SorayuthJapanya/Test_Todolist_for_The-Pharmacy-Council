@@ -2,11 +2,11 @@ import { CookieOptions, Response } from "express";
 import { NODE_ENV } from "../constants/env";
 import { oneHourFromNow, oneWeekFromNow } from "./date";
 
-export const REFRESH_PATH = "a/pi/auth/refresh";
+export const REFRESH_PATH = "/api/auth/refresh";
 const defaults: CookieOptions = {
   httpOnly: true,
   secure: NODE_ENV === "production",
-  sameSite: "strict",
+  sameSite: NODE_ENV === "production" ? "none" : "lax"
 };
 
 export const getAccessTokenCookieOptions = (): CookieOptions => ({
