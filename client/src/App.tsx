@@ -12,9 +12,9 @@ export const App = () => {
   return (
     <div className="min-h-screen bg-gradient-to-br from-base via-base200 to-neutral/20">
       <Routes>
+        <Route path="/" element={<HomePage />} />
         {/* Main Layout */}
         <Route path="/" element={<MainLayout />}>
-          <Route index element={<HomePage />} />
           <Route path="dashboard" element={<Dashboard />} />
           <Route path="tasks" element={<MyTask />} />
         </Route>

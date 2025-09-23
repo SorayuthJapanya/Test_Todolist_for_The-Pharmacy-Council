@@ -28,14 +28,16 @@ export const NavBar = () => {
   };
 
   return (
-    <div className="navbar bg-neutral/50 md:px-16 shadow-sm md:min-h-20">
+    <motion.div
+      initial={{ opacity: 0, y: -20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.6, delay: 0.2 }}
+      className="navbar bg-neutral/50 md:px-16 shadow-sm md:min-h-20"
+    >
       <div className="w-full flex items-center justify-start">
         {/* Logo */}
         <div className="flex-1">
-          <Link
-            to={"/dashboard"}
-            className="btn btn-ghost text-xl justify-start"
-          >
+          <Link to={"/"} className="btn btn-ghost text-xl justify-start">
             {currentPath === "/dashboard" ? (
               <p>
                 Dash<span className="text-secondary">Board</span>
@@ -91,7 +93,7 @@ export const NavBar = () => {
           <div className="px-4">
             <CurrentDateDisplay
               container="flex flex-col"
-              daysClassname="text-sm md:text-base text-secondary font-medium "
+              daysClassname="text-sm md:text-base"
               dateClassname="text-xs md:text-sm"
             />
           </div>
@@ -100,6 +102,6 @@ export const NavBar = () => {
         {/* Reponsice navBar */}
         <NavBarMobile />
       </div>
-    </div>
+    </motion.div>
   );
 };
