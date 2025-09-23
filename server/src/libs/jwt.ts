@@ -1,4 +1,4 @@
-import jwt, { JwtPayload, VerifyOptions } from "jsonwebtoken";
+import jwt from "jsonwebtoken";
 import {
   ACCESS_TOKEN_EXPITY,
   JWT_ACCESS_SECRET,
@@ -21,15 +21,12 @@ export const generateRefreshToken = (userId: Types.ObjectId): string => {
   });
 };
 
-export const verifyToken = (
-  token: string,
-  options?: VerifyOptions & { secret: string }
-) => {
+export const verifyToken = (token: string, options?: { secret: string }) => {
   const { secret = JWT_ACCESS_SECRET, ...verifyOptions } = options || {};
   try {
     const payload = jwt.verify(token, secret, {
       ...verifyOptions,
-    }) as JwtPayload;
+    });
     return payload;
   } catch (error: any) {
     throw new Error(error.message);
